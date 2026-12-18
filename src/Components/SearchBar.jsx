@@ -38,11 +38,11 @@ const SearchBar = () => {
   }, [selectedMovieId]);
 
   return (
-    <div className="w-full">
+    <div className="max-w-8xl w-full">
       <Input
         aria-label="Search for a movie or series"
         autoComplete="off"
-        className="rounded-lg border border-[#ddd] bg-white shadow-sm"
+        className="search-bar-input"
         placeholder="Search for a movie or series..."
         prefix={<Search className="text-gray-400" size={18} />}
         ref={inputRef}
