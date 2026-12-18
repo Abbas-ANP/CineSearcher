@@ -2,8 +2,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import "./App.css";
-// import MovieSearch from "./Pages/MovieSearch";
+import MovieSearch from "./Pages/MovieSearch";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,7 +17,7 @@ const queryClient = new QueryClient({
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ToastContainer />
-    {/* <MovieSearch /> */}
+    <MovieSearch />
   </QueryClientProvider>
 );
 

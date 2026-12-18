@@ -52,7 +52,7 @@ const MovieCard = ({ movie }) => {
           </Typography>
         </div>
         <button
-          className="mt-4 self-start rounded-md bg-gray-50 px-3 py-1.5 text-xs font-bold text-blue-600 transition-colors transition-opacity ease-in-out hover:bg-gray-100 hover:opacity-90"
+          className="mt-4 self-start rounded-md bg-gray-100 px-3 py-1.5 text-xs font-bold text-[#4a90e2] transition-colors ease-in-out hover:bg-gray-200"
           type="button"
           onClick={e => {
             e.stopPropagation();
