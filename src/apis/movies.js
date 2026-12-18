@@ -24,3 +24,19 @@ export const searchMovies = async ({ query, page = 1, signal }) => {
 
   return data.Search || [];
 };
+
+export const fetchMovieDetails = async ({ imdbID, signal }) => {
+  const { data } = await omdbApi.get("", {
+    params: {
+      i: imdbID,
+      plot: "short",
+    },
+    signal,
+  });
+
+  if (data.Response === "False") {
+    throw new Error(data.Error || "Failed to fetch movie details.");
+  }
+
+  return data;
+};
