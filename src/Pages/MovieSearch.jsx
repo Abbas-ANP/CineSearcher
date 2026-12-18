@@ -4,7 +4,7 @@ import { useQuery } from "react-query";
 
 import { searchMovies } from "../apis";
 import MovieCard from "../Components/MovieCard";
-// import MovieDetailsModal from "../Components/MovieDetailsModal";
+import MovieDetailsModal from "../Components/MovieDetailsModal";
 import SearchBar from "../Components/SearchBar";
 import useDebounce from "../hooks/useDebounce";
 import useMovieStore from "../stores/useMovieStore";
@@ -32,7 +32,7 @@ const MovieSearch = () => {
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5] px-4 py-10 sm:px-6 lg:px-8">
-      {/* <MovieDetailsModal /> */}
+      <MovieDetailsModal />
       <div className="mx-auto w-full max-w-7xl">
         <div className="mb-10 flex justify-center">
           <SearchBar />
