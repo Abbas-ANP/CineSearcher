@@ -1,70 +1,24 @@
-import { useEffect } from "react";
+import { Pagination, Spinner, Typography } from "neetoui";
+import { isEmpty } from "ramda";
 
-import { Spinner, Typography } from "neetoui";
-import { isEmpty, trim } from "ramda";
-import { useQuery } from "react-query";
-import { shallow } from "zustand/shallow";
+import { PAGE_SIZE } from "./constants";
 
-import { searchMovies } from "../apis";
 import MovieCard from "../Components/MovieCard";
 import MovieDetailsModal from "../Components/MovieDetailsModal";
 import SearchBar from "../Components/SearchBar";
 import ViewHistory from "../Components/ViewHistory";
-import useDebounce from "../hooks/useDebounce";
-import useMovieStore from "../stores/useMovieStore";
-import { showErrorToastr } from "../utils/toastr";
+import useMoviesQuery from "../hooks/reactQuery/useMoviesQuery";
+import useMovieSearchParams from "../hooks/useMovieSearchParams";
 
 const MovieSearch = () => {
-  const { searchTerm, setSearchTerm } = useMovieStore(
-    state => ({
-      searchTerm: state.searchTerm,
-      setSearchTerm: state.setSearchTerm,
-    }),
-    shallow
-  );
+  const { debouncedQuery, page, handlePageChange } = useMovieSearchParams();
+  const { data, isFetching, isError, error } = useMoviesQuery({
+    query: debouncedQuery,
+    page,
+  });
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const initialQuery = params.get("s") || "";
-    if (!isEmpty(initialQuery)) {
-      setSearchTerm(initialQuery);
-    }
-  }, [setSearchTerm]);
-
-  const debouncedQuery = useDebounce(trim(searchTerm));
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-
-    if (isEmpty(debouncedQuery)) {
-      params.delete("s");
-    } else {
-      params.set("s", debouncedQuery);
-    }
-
-    const queryString = params.toString();
-    const newUrl = queryString
-      ? `${window.location.pathname}?${queryString}`
-      : window.location.pathname;
-
-    window.history.replaceState(null, "", newUrl);
-  }, [debouncedQuery]);
-
-  const {
-    data: movies = [],
-    isFetching,
-    isError,
-    error,
-  } = useQuery(
-    ["movies", debouncedQuery],
-    ({ signal }) => searchMovies({ query: debouncedQuery, signal }),
-    {
-      enabled: !isEmpty(debouncedQuery),
-      onError: err => {
-        showErrorToastr(err?.message || "Something went wrong.");
-      },
-    }
-  );
+  const movies = data?.movies || [];
+  const totalResults = data?.totalResults || 0;
 
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5] px-4 py-10 sm:px-6 lg:px-8">
@@ -93,11 +47,23 @@ const MovieSearch = () => {
             </Typography>
           )}
           {!isFetching && !isError && !isEmpty(movies) && (
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {movies.map(movie => (
-                <MovieCard key={movie.imdbID} movie={movie} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {movies.map(movie => (
+                  <MovieCard key={movie.imdbID} movie={movie} />
+                ))}
+              </div>
+              {totalResults > PAGE_SIZE && (
+                <div className="mt-10 flex w-full justify-center">
+                  <Pagination
+                    count={totalResults}
+                    navigate={handlePageChange}
+                    pageNo={page}
+                    pageSize={PAGE_SIZE}
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
         <div
