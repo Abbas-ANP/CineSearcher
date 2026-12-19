@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Typography } from "neetoui";
 
 import useMovieStore from "../stores/useMovieStore";
+import { formatYear } from "../utils/formatters";
 
 const MovieCard = ({ movie }) => {
   const { imdbID, Title, Poster, Year, Type } = movie;
@@ -20,7 +21,7 @@ const MovieCard = ({ movie }) => {
       className="flex cursor-pointer flex-col rounded-xl bg-white p-4 shadow-md transition-shadow hover:shadow-lg"
       onClick={handleSelectMovie}
     >
-      <div className="flex h-72 w-full items-center justify-center overflow-hidden rounded-lg bg-white">
+      <div className="flex h-48 w-full items-center justify-center overflow-hidden rounded-lg bg-white">
         {hasPoster ? (
           <img
             alt={Title}
@@ -36,7 +37,7 @@ const MovieCard = ({ movie }) => {
           </div>
         )}
       </div>
-      <div className="mt-4 flex flex-1 flex-col items-start justify-between">
+      <div className="mt-3 flex flex-1 flex-col items-start justify-between">
         <div>
           <Typography
             className="line-clamp-2 font-bold text-gray-900"
@@ -48,11 +49,11 @@ const MovieCard = ({ movie }) => {
             className="mt-1 font-semibold capitalize text-gray-400"
             style="body2"
           >
-            {Type} • {Year}
+            {Type} • {formatYear(Year)}
           </Typography>
         </div>
         <button
-          className="mt-4 self-start rounded-md bg-gray-100 px-3 py-1.5 text-xs font-bold text-[#4a90e2] transition-colors ease-in-out hover:bg-gray-200"
+          className="mt-3 self-start rounded-md bg-gray-100 px-3 py-1.5 text-xs font-bold text-[#4a90e2] transition-colors ease-in-out hover:bg-gray-200"
           type="button"
           onClick={e => {
             e.stopPropagation();

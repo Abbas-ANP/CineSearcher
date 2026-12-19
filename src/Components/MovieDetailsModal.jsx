@@ -13,6 +13,7 @@ import {
   trim,
 } from "ramda";
 import { useQuery } from "react-query";
+import { formatYear } from "utils/formatters";
 import { shallow } from "zustand/shallow";
 
 import { FALLBACK_POSTER, DETAIL_FIELDS } from "./constants";
@@ -143,14 +144,23 @@ const MovieDetailsModal = () => {
                     : movie.Plot}
                 </Typography>
                 <div className="mt-6 space-y-2.5 text-sm text-gray-700">
-                  {DETAIL_FIELDS.map(({ label, key }) => (
-                    <p key={key}>
-                      <span className="font-bold text-gray-900">{label}:</span>{" "}
-                      <span className="text-gray-600">
-                        {isMissingValue(movie[key]) ? "N/A" : movie[key]}
-                      </span>
-                    </p>
-                  ))}
+                  {DETAIL_FIELDS.map(({ label, key }) => {
+                    const rawValue = movie[key];
+                    const displayValue = isMissingValue(rawValue)
+                      ? "N/A"
+                      : key === "Year"
+                      ? formatYear(rawValue)
+                      : rawValue;
+
+                    return (
+                      <p key={key}>
+                        <span className="font-bold text-gray-900">
+                          {label}:
+                        </span>{" "}
+                        <span className="text-gray-600">{displayValue}</span>
+                      </p>
+                    );
+                  })}
                 </div>
               </div>
             </div>
