@@ -7,17 +7,17 @@ import useMovieStore from "../stores/useMovieStore";
 const MovieCard = ({ movie }) => {
   const { imdbID, Title, Poster, Year, Type } = movie;
   const [posterError, setPosterError] = useState(false);
-  const setSelectedMovieId = useMovieStore(state => state.setSelectedMovieId);
+  const addToHistory = useMovieStore(state => state.addToHistory);
 
   const hasPoster = Poster !== "N/A" && !posterError;
 
   const handleSelectMovie = () => {
-    setSelectedMovieId(imdbID);
+    addToHistory({ imdbID, Title });
   };
 
   return (
     <div
-      className="flex cursor-pointer flex-col rounded-xl bg-white p-4 shadow-lg transition-shadow hover:shadow-xl"
+      className="flex cursor-pointer flex-col rounded-xl bg-white p-4 shadow-md transition-shadow hover:shadow-lg"
       onClick={handleSelectMovie}
     >
       <div className="flex h-72 w-full items-center justify-center overflow-hidden rounded-lg bg-white">
