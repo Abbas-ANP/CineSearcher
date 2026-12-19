@@ -43,10 +43,14 @@ const ViewHistory = () => {
   }, [lastSelectedMovieId]);
 
   return (
-    <aside className="flex w-full flex-col">
-      <div className="mb-4 flex items-center justify-between px-1">
+    <div className="flex h-full w-full flex-col">
+      <div
+        className={`mb-4 flex flex-shrink-0 items-center px-1 ${
+          isEmpty(history) ? "justify-center" : "justify-between"
+        }`}
+      >
         <div className="flex items-center gap-2">
-          <Typography className="font-bold text-gray-900" style="h3">
+          <Typography className="font-bold text-gray-900" style="h4">
             View history
           </Typography>
           {!isEmpty(history) && (
@@ -66,11 +70,11 @@ const ViewHistory = () => {
         )}
       </div>
       <div
-        className="history-scroll max-h-[88vh] space-y-2.5 overflow-y-auto pr-1"
+        className="history-scroll min-h-0 flex-1 space-y-2 overflow-y-auto pr-1"
         ref={listRef}
       >
         {isEmpty(history) ? (
-          <div className="rounded-lg border border-dashed border-gray-300 py-8 text-center">
+          <div className="rounded-lg border border-solid border-gray-300 py-8 text-center">
             <Typography className="text-gray-400" style="body2">
               No movies viewed yet
             </Typography>
@@ -84,7 +88,7 @@ const ViewHistory = () => {
                 key={imdbID}
                 title={Title}
                 type="button"
-                className={`w-full truncate rounded-lg px-4 py-2.5 text-center text-sm font-medium transition-all duration-150 ${
+                className={`w-full truncate rounded-lg px-4 py-1.5 text-center text-sm font-medium transition-all duration-150 ${
                   isActive
                     ? "text-white shadow-sm"
                     : "text-gray-800 hover:opacity-90"
@@ -103,7 +107,7 @@ const ViewHistory = () => {
           })
         )}
       </div>
-    </aside>
+    </div>
   );
 };
 
