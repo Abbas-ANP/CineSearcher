@@ -10,7 +10,7 @@ const useMoviesQuery = ({ query, page }) =>
     ({ signal }) => searchMovies({ query, page, signal }),
     {
       enabled: !isEmpty(query),
-      keepPreviousData: true,
+      keepPreviousData: !isEmpty(query),
       onError: err => {
         showErrorToastr(err?.message || "Something went wrong.");
       },
