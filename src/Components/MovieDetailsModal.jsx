@@ -2,27 +2,14 @@ import { useEffect } from "react";
 
 import { Close } from "neetoicons";
 import { Spinner, Typography } from "neetoui";
-import {
-  compose,
-  either,
-  equals,
-  isEmpty,
-  isNil,
-  map,
-  split,
-  trim,
-} from "ramda";
-import { useQuery } from "react-query";
+import { isEmpty, isNil } from "ramda";
 import { shallow } from "zustand/shallow";
 
-import { FALLBACK_POSTER, DETAIL_FIELDS } from "./constants";
+import { DETAIL_FIELDS, FALLBACK_POSTER } from "./constants";
 
-import { fetchMovieDetails } from "../apis";
+import useMovieDetailsQuery from "../hooks/reactQuery/useMovieDetailsQuery";
 import useMovieStore from "../stores/useMovieStore";
-import { showErrorToastr } from "../utils/toastr";
-
-const isMissingValue = either(either(isNil, isEmpty), equals("N/A"));
-const parseGenres = compose(map(trim), split(","));
+import { formatYear, isMissingValue, parseGenres } from "../utils/formatters";
 
 const MovieDetailsModal = () => {
   const { selectedMovieId, clearSelectedMovieId } = useMovieStore(
@@ -56,16 +43,7 @@ const MovieDetailsModal = () => {
     isLoading,
     isError,
     error,
-  } = useQuery(
-    ["movieDetails", selectedMovieId],
-    ({ signal }) => fetchMovieDetails({ imdbID: selectedMovieId, signal }),
-    {
-      enabled: Boolean(selectedMovieId),
-      onError: err => {
-        showErrorToastr(err?.message || "Unable to load movie details.");
-      },
-    }
-  );
+  } = useMovieDetailsQuery(selectedMovieId);
 
   if (isNil(selectedMovieId)) return null;
 
@@ -73,6 +51,12 @@ const MovieDetailsModal = () => {
   const posterSrc = isMissingValue(movie?.Poster)
     ? FALLBACK_POSTER
     : movie.Poster;
+
+  const getFieldDisplayValue = (key, rawValue) => {
+    if (isMissingValue(rawValue)) return "N/A";
+
+    return key === "Year" ? formatYear(rawValue) : rawValue;
+  };
 
   return (
     <div
@@ -82,7 +66,7 @@ const MovieDetailsModal = () => {
       onClick={clearSelectedMovieId}
     >
       <div
-        className="shadow-4xl relative w-full max-w-4xl overflow-y-auto rounded-2xl bg-white sm:p-8"
+        className="relative w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
         onClick={e => e.stopPropagation()}
       >
         <button
@@ -106,7 +90,7 @@ const MovieDetailsModal = () => {
           </div>
         )}
         {!isLoading && !isError && movie && (
-          <div className="">
+          <div>
             <Typography className="pr-10 font-bold text-gray-900" style="h2">
               {movie.Title}
             </Typography>
@@ -147,7 +131,7 @@ const MovieDetailsModal = () => {
                     <p key={key}>
                       <span className="font-bold text-gray-900">{label}:</span>{" "}
                       <span className="text-gray-600">
-                        {isMissingValue(movie[key]) ? "N/A" : movie[key]}
+                        {getFieldDisplayValue(key, movie[key])}
                       </span>
                     </p>
                   ))}
