@@ -106,7 +106,7 @@ const MovieDetailsModal = () => {
           </div>
         )}
         {!isLoading && !isError && movie && (
-          <div>
+          <div className="">
             <Typography className="pr-10 font-bold text-gray-900" style="h2">
               {movie.Title}
             </Typography>
@@ -122,8 +122,8 @@ const MovieDetailsModal = () => {
                 ))}
               </div>
             )}
-            <div className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-stretch">
-              <div className="w-full flex-shrink-0 sm:w-56">
+            <div className="mt-6 flex flex-col gap-8 p-4 sm:flex-row">
+              <div className="w-full flex-shrink-0 sm:w-48">
                 <img
                   alt={movie.Title}
                   className="h-80 w-full rounded-lg object-cover shadow-sm sm:h-full"
