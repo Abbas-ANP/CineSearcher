@@ -40,7 +40,7 @@ const SearchBar = () => {
       <Input
         autoComplete="off"
         className="w-full rounded-lg border border-[#ddd] bg-white shadow-sm"
-        placeholder="Search for a movie or series..."
+        placeholder="Press / to start searching..."
         prefix={<Search className="text-gray-400" size={18} />}
         ref={inputRef}
         size="large"
