@@ -7,37 +7,74 @@ import { shallow } from "zustand/shallow";
 import useMovieStore from "../stores/useMovieStore";
 
 const ViewHistory = () => {
-  const { history, lastSelectedMovieId, setSelectedMovieId } = useMovieStore(
-    state => ({
-      history: state.history,
-      lastSelectedMovieId: state.lastSelectedMovieId,
-      setSelectedMovieId: state.setSelectedMovieId,
-    }),
-    shallow
-  );
+  const { history, lastSelectedMovieId, setSelectedMovieId, clearHistory } =
+    useMovieStore(
+      state => ({
+        history: state.history,
+        lastSelectedMovieId: state.lastSelectedMovieId,
+        setSelectedMovieId: state.setSelectedMovieId,
+        clearHistory: state.clearHistory,
+      }),
+      shallow
+    );
 
+  const listRef = useRef(null);
   const itemRefs = useRef({});
 
   useEffect(() => {
+    const container = listRef.current;
     const activeElement = itemRefs.current[lastSelectedMovieId];
-    if (activeElement) {
-      activeElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    if (!container || !activeElement) return;
+
+    const itemTop = activeElement.offsetTop - container.offsetTop;
+    const itemBottom = itemTop + activeElement.offsetHeight;
+    const viewTop = container.scrollTop;
+    const viewBottom = viewTop + container.clientHeight;
+
+    if (itemTop < viewTop) {
+      container.scrollTo({ top: itemTop, behavior: "smooth" });
+    } else if (itemBottom > viewBottom) {
+      container.scrollTo({
+        top: itemBottom - container.clientHeight,
+        behavior: "smooth",
+      });
     }
   }, [lastSelectedMovieId]);
 
   return (
     <aside className="flex w-full flex-col">
-      <Typography
-        className="mb-4 text-center font-bold text-gray-900"
-        style="h3"
-      >
-        View history
-      </Typography>
-      <div className="max-h-[75vh] space-y-2.5 overflow-y-auto pr-1">
-        {isEmpty(history) ? (
-          <Typography className="py-6 text-center text-gray-400" style="body2">
-            No movies viewed yet
+      <div className="mb-4 flex items-center justify-between px-1">
+        <div className="flex items-center gap-2">
+          <Typography className="font-bold text-gray-900" style="h3">
+            View history
           </Typography>
+          {!isEmpty(history) && (
+            <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-700">
+              {history.length}
+            </span>
+          )}
+        </div>
+        {!isEmpty(history) && (
+          <button
+            className="text-xs font-medium text-gray-500 transition-colors hover:text-red-500"
+            type="button"
+            onClick={clearHistory}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      <div
+        className="history-scroll max-h-[88vh] space-y-2.5 overflow-y-auto pr-1"
+        ref={listRef}
+      >
+        {isEmpty(history) ? (
+          <div className="rounded-lg border border-dashed border-gray-300 py-8 text-center">
+            <Typography className="text-gray-400" style="body2">
+              No movies viewed yet
+            </Typography>
+          </div>
         ) : (
           history.map(({ imdbID, Title }) => {
             const isActive = lastSelectedMovieId === imdbID;
@@ -45,9 +82,12 @@ const ViewHistory = () => {
             return (
               <button
                 key={imdbID}
+                title={Title}
                 type="button"
-                className={`w-full rounded-lg px-4 py-2.5 text-center text-sm font-medium transition-colors ${
-                  isActive ? "text-white" : "text-gray-800"
+                className={`w-full truncate rounded-lg px-4 py-2.5 text-center text-sm font-medium transition-all duration-150 ${
+                  isActive
+                    ? "text-white shadow-sm"
+                    : "text-gray-800 hover:opacity-90"
                 }`}
                 ref={el => {
                   itemRefs.current[imdbID] = el;

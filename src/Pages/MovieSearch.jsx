@@ -65,7 +65,7 @@ const MovieSearch = () => {
             </div>
           )}
         </div>
-        <div className="flex-shrink-1 w-full lg:w-96">
+        <div className="flex-shrink-1 w-full lg:sticky lg:top-10 lg:w-96">
           <ViewHistory />
         </div>
       </div>
