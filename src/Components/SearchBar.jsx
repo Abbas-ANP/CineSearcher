@@ -8,26 +8,24 @@ import useMovieStore from "../stores/useMovieStore";
 
 const SearchBar = () => {
   const inputRef = useRef(null);
-
-  const { searchTerm, setSearchTerm, selectedMovieId } = useMovieStore(
+  const { searchTerm, setSearchTerm } = useMovieStore(
     state => ({
       searchTerm: state.searchTerm,
       setSearchTerm: state.setSearchTerm,
-      selectedMovieId: state.selectedMovieId,
     }),
     shallow
   );
 
   useEffect(() => {
-    const handleKeyDown = e => {
-      const tagName = document.activeElement?.tagName;
-      const isTyping =
-        tagName === "INPUT" ||
-        tagName === "TEXTAREA" ||
+    const handleKeyDown = event => {
+      const activeTag = document.activeElement?.tagName;
+      const isTypingField =
+        activeTag === "INPUT" ||
+        activeTag === "TEXTAREA" ||
         document.activeElement?.isContentEditable;
 
-      if (e.key === "/" && !isTyping && !selectedMovieId) {
-        e.preventDefault();
+      if (event.key === "/" && !isTypingField) {
+        event.preventDefault();
         inputRef.current?.focus();
       }
     };
@@ -35,18 +33,18 @@ const SearchBar = () => {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedMovieId]);
+  }, []);
 
   return (
-    <div className="max-w-8xl w-full">
+    <div className="w-full">
       <Input
-        aria-label="Search for a movie or series"
         autoComplete="off"
-        className="search-bar-input"
+        className="w-full rounded-lg border border-[#ddd] bg-white shadow-sm"
         placeholder="Search for a movie or series..."
         prefix={<Search className="text-gray-400" size={18} />}
         ref={inputRef}
         size="large"
+        type="search"
         value={searchTerm}
         onChange={e => setSearchTerm(e.target.value)}
       />
