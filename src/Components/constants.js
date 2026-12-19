@@ -1,5 +1,4 @@
-export const FALLBACK_POSTER =
-  "https://" + "placeholder.com" + "/300x450?text=No+Poster";
+export const FALLBACK_POSTER = "https://placehold.co";
 
 export const DETAIL_FIELDS = [
   { label: "Director", key: "Director" },
