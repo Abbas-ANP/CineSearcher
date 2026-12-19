@@ -22,7 +22,10 @@ export const searchMovies = async ({ query, page = 1, signal }) => {
     throw new Error(data.Error || "No results found.");
   }
 
-  return data.Search || [];
+  return {
+    movies: data.Search || [],
+    totalResults: Number(data.totalResults) || 0,
+  };
 };
 
 export const fetchMovieDetails = async ({ imdbID, signal }) => {
