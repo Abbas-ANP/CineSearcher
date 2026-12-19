@@ -1,6 +1,9 @@
+import { useEffect } from "react";
+
 import { Spinner, Typography } from "neetoui";
 import { isEmpty, trim } from "ramda";
 import { useQuery } from "react-query";
+import { shallow } from "zustand/shallow";
 
 import { searchMovies } from "../apis";
 import MovieCard from "../Components/MovieCard";
@@ -12,8 +15,40 @@ import useMovieStore from "../stores/useMovieStore";
 import { showErrorToastr } from "../utils/toastr";
 
 const MovieSearch = () => {
-  const searchTerm = useMovieStore(state => state.searchTerm);
+  const { searchTerm, setSearchTerm } = useMovieStore(
+    state => ({
+      searchTerm: state.searchTerm,
+      setSearchTerm: state.setSearchTerm,
+    }),
+    shallow
+  );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("s") || "";
+    if (!isEmpty(initialQuery)) {
+      setSearchTerm(initialQuery);
+    }
+  }, [setSearchTerm]);
+
   const debouncedQuery = useDebounce(trim(searchTerm));
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (isEmpty(debouncedQuery)) {
+      params.delete("s");
+    } else {
+      params.set("s", debouncedQuery);
+    }
+
+    const queryString = params.toString();
+    const newUrl = queryString
+      ? `${window.location.pathname}?${queryString}`
+      : window.location.pathname;
+
+    window.history.replaceState(null, "", newUrl);
+  }, [debouncedQuery]);
 
   const {
     data: movies = [],
@@ -34,7 +69,7 @@ const MovieSearch = () => {
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5] px-4 py-10 sm:px-6 lg:px-8">
       <MovieDetailsModal />
-      <div className="max-w-8xl mx-auto flex w-full flex-col gap-8 lg:flex-row lg:items-start">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 lg:flex-row lg:items-start">
         <div className="flex-1 lg:border-r lg:border-gray-200 lg:pr-8">
           <div className="mb-10 flex justify-center">
             <SearchBar />
@@ -65,7 +100,10 @@ const MovieSearch = () => {
             </div>
           )}
         </div>
-        <div className="flex-shrink-1 w-full lg:sticky lg:top-10 lg:w-96">
+        <div
+          className="w-full flex-shrink-0 lg:sticky lg:top-10 lg:w-96"
+          style={{ height: "calc(100vh - 5rem)" }}
+        >
           <ViewHistory />
         </div>
       </div>
