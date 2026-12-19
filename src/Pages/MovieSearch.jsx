@@ -6,6 +6,7 @@ import { searchMovies } from "../apis";
 import MovieCard from "../Components/MovieCard";
 import MovieDetailsModal from "../Components/MovieDetailsModal";
 import SearchBar from "../Components/SearchBar";
+import ViewHistory from "../Components/ViewHistory";
 import useDebounce from "../hooks/useDebounce";
 import useMovieStore from "../stores/useMovieStore";
 import { showErrorToastr } from "../utils/toastr";
@@ -33,32 +34,40 @@ const MovieSearch = () => {
   return (
     <div className="min-h-screen w-full bg-[#f5f5f5] px-4 py-10 sm:px-6 lg:px-8">
       <MovieDetailsModal />
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="mb-10 flex justify-center">
-          <SearchBar />
+      <div className="max-w-8xl mx-auto flex w-full flex-col gap-8 lg:flex-row lg:items-start">
+        <div className="flex-1 lg:border-r lg:border-gray-200 lg:pr-8">
+          <div className="mb-10 flex justify-center">
+            <SearchBar />
+          </div>
+          {isFetching && (
+            <div className="flex min-h-[60vh] w-full items-center justify-center">
+              <Spinner size="large" />
+            </div>
+          )}
+          {!isFetching && isError && (
+            <Typography
+              className="my-10 text-center text-gray-500"
+              style="body2"
+            >
+              {error?.message || "Something went wrong."}
+            </Typography>
+          )}
+          {!isFetching && !isError && isEmpty(debouncedQuery) && (
+            <Typography className="my-10 text-center text-gray-500" style="h3">
+              Type a movie or series name to search
+            </Typography>
+          )}
+          {!isFetching && !isError && !isEmpty(movies) && (
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {movies.map(movie => (
+                <MovieCard key={movie.imdbID} movie={movie} />
+              ))}
+            </div>
+          )}
         </div>
-        {isFetching && (
-          <div className="flex min-h-[60vh] w-full items-center justify-center">
-            <Spinner size="large" />
-          </div>
-        )}
-        {!isFetching && isError && (
-          <Typography className="my-10 text-center text-gray-500" style="body2">
-            {error?.message || "Something went wrong."}
-          </Typography>
-        )}
-        {!isFetching && !isError && isEmpty(debouncedQuery) && (
-          <Typography className="my-10 text-center text-gray-500" style="h3">
-            Type a movie or series name to search
-          </Typography>
-        )}
-        {!isFetching && !isError && !isEmpty(movies) && (
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {movies.map(movie => (
-              <MovieCard key={movie.imdbID} movie={movie} />
-            ))}
-          </div>
-        )}
+        <div className="flex-shrink-1 w-full lg:w-96">
+          <ViewHistory />
+        </div>
       </div>
     </div>
   );
